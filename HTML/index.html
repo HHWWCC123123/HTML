@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桌游部落 Table Game Tribe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        :root {
+            --main-color: #e67e22;
+            --dark-orange: #d35400;
+            --text-dark: #2c3e50;
+            --text-gray: #7f8c8d;
+            --bg-page: #f7f7f7;
+            --bg-card: #ffffff;
+            --border-line: #eee;
+        }
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+        /* 全局通用组件 */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* 顶部导航 */
+        header {
+            background: var(--bg-card);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 998;
+        }
+        .header-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .logo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .logo-text h1 {
+            font-size: 20px;
+            color: var(--main-color);
+        }
+        .logo-text span {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+        .nav-menu {
+            display: flex;
+            gap: 28px;
+        }
+        .nav-menu a {
+            line-height: 70px;
+            font-size: 15px;
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--main-color);
+        }
+        .nav-menu a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--main-color);
+        }
+        .header-tool {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+        .tool-btn {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .tool-btn.orange {
+            background: var(--main-color);
+            color: white;
+        }
+        /* 页面容器控制 */
+        .page {
+            display: none;
+            padding: 40px 0;
+            min-height: calc(100vh - 140px);
+        }
+        .page.show {
+            display: block;
+        }
+        /* 首页Banner 16:9封面图 */
+        .banner-box {
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9比例 */
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        .banner-bg {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .banner-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* 按钮居中样式 */
+        .banner-btn-wrap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .banner-btn {
+            padding: 12px 32px;
+            background: var(--main-color);
+            color: white;
+            border-radius: 50px;
+            font-size: 16px;
+        }
+        /* 通用区块标题 */
+        .block-title {
+            font-size: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .block-title span {
+            font-size: 14px;
+            color: var(--text-gray);
+            font-weight: normal;
+        }
+        /* 卡片通用网格布局 */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .card-base {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .card-base:hover {
+            transform: translateY(-6px);
+        }
+        .card-img {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-body {
+            padding: 16px;
+        }
+        .card-body h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+        .card-body .desc {
+            font-size: 13px;
+            color: var(--text-gray);
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .card-tag {
+            font-size: 12px;
+            color: var(--main-color);
+        }
+        /* 桌游介绍弹窗 */
+        .game-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .game-modal-content {
+            background: #fff;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 30px;
+            position: relative;
+        }
+        .game-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #eee;
+            font-size: 16px;
+        }
+        .game-modal h2 {
+            color: var(--main-color);
+            margin-bottom: 15px;
+        }
+        .game-modal .info {
+            margin: 8px 0;
+            color: var(--text-gray);
+        }
+        .game-modal .detail {
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+        /* 桌游库筛选区域 */
+        .search-wrap {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+        }
+        .search-btn {
+            padding: 0 24px;
+            background: var(--main-color);
+            color: white;
+            border-radius: 8px;
+        }
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        .filter-label {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+        .filter-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .filter-btn {
+            padding: 7px 14px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .filter-btn.active {
+            background: var(--main-color);
+            color: white;
+            border-color: var(--main-color);
+        }
+        .empty-tip {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-gray);
+            display: none;
+        }
+        /* 弹窗通用样式 */
+        .modal-mask {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-mask.show {
+            display: flex;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 16px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f2f2f2;
+            font-size: 20px;
+            z-index: 10;
+        }
+        .modal-content {
+            padding: 30px;
+        }
+        /* 底部footer */
+        footer {
+            background: var(--bg-card);
+            padding: 40px 0;
+            margin-top: 60px;
+            border-top: 1px solid var(--border-line);
+        }
+        .footer-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+        .footer-col h4 {
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+        .footer-col a {
+            display: block;
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+        }
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+        /* 悬浮回到顶部 */
+        .back-top {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 44px;
+            height: 44px;
+            background: var(--main-color);
+            color: white;
+            border-radius: 50%;
+            font-size: 18px;
+            z-index: 997;
+        }
+        /* 移动端适配 */
+        @media (max-width:768px) {
+            .nav-menu {
+                display: none;
+            }
+            /* 收藏星星按钮 */
+.card-img {
+    position: relative;
+}
+.collect-star {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.8);
+    font-size: 20px;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.collect-star.active {
+    color: var(--main-color);
+}
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部导航栏 全局共用 -->
+<header>
+    <div class="container header-wrap">
+        <div class="logo-box">
+            <div class="logo-img">
+                <img src="logo.jpg" alt="TGT桌游部落logo">
+            </div>
+            <div class="logo-text">
+                <h1>桌游部落</h1>
+                <span>Table Game Tribe</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="#home" data-page="homePage" class="active">首页</a>
+            <a href="#game" data-page="gamePage">桌游库</a>
+            <a href="#article" data-page="articlePage">测评攻略</a>
+            <a href="#topic" data-page="topicPage">专题合集</a>
+            <a href="#tool" data-page="toolPage">实用工具</a>
+            <a href="#community" data-page="communityPage">玩家社区</a>
+            <a href="#store" data-page="storePage">线下桌游吧</a>
+        </nav>
+        <div class="header-tool">
+    <button class="tool-btn" id="collectBtn">收藏夹</button>
+    <button class="tool-btn orange" id="randomGameBtn">随机抽桌游</button>
+</div>
+    </div>
+</header>
+
+<main class="container">
+    <!-- 页面1：首页 homePage -->
+    <div id="homePage" class="page show">
+        <div class="banner-box">
+            <div class="banner-bg">
+                <img src="fengmian.jpeg" alt="桌游部落封面">
+            </div>
+            <div class="banner-btn-wrap">
+                <button class="banner-btn" onclick="switchPage('gamePage')">进入桌游库</button>
+            </div>
+        </div>
+
+        <h3 class="block-title">热门桌游推荐 <span>近期高分爆款</span></h3>
+        <div class="grid-4">
+            <!-- 1.璀璨宝石 -->
+            <div class="card-base" onclick="openGameInfo(0)">
+                <div class="card-img">
+                    <img src="cuicanbaoshi.jpg" alt="璀璨宝石">
+                </div>
+                <div class="card-body">
+                    <h3>璀璨宝石</h3>
+                    <p class="desc">经典轻策略桌游，收集宝石卡牌积累分数，新手入门首选。</p>
+                    <div class="card-tag">2-4人 | 时长30分钟 | 难度⭐⭐</div>
+                </div>
+            </div>
+            <!-- 2.UNO -->
+            <div class="card-base" onclick="openGameInfo(1)">
+                <div class="card-img">
+                    <img src="uno.jpg" alt="UNO优诺">
+                </div>
+                <div class="card-body">
+                    <h3>UNO优诺</h3>
+                    <p class="desc">全民休闲卡牌桌游，上手快欢乐足，聚会暖场必备。</p>
+                    <div class="card-tag">2-10人 | 时长15分钟 | 难度⭐</div>
+                </div>
+            </div>
+            <!-- 3.狼人杀 -->
+            <div class="card-base" onclick="openGameInfo(2)">
+                <div class="card-img">
+                    <img src="langrensha.jpg" alt="狼人杀">
+                </div>
+                <div class="card-body">
+                    <h3>狼人杀</h3>
+                    <p class="desc">身份推理阵营对抗桌游，锻炼逻辑与演技，多人社交神器。</p>
+                    <div class="card-tag">6-12人 | 时长60分钟 | 难度⭐⭐⭐</div>
+                </div>
+            </div>
+            <!-- 4.大富翁 -->
+            <div class="card-base" onclick="openGameInfo(3)">
+                <div class="card-img">
+                    <img src="dafuweng.jpg" alt="大富翁">
+                </div>
+                <div class="card-body">
+                    <h3>大富翁</h3>
+                    <p class="desc">经典经营类桌游，购置地块收取租金，全家老少都能游玩。</p>
+                    <div class="card-tag">2-6人 | 时长90分钟 | 难度⭐⭐</div>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="block-title">分类快速入口 <span>一键筛选对应类型桌游</span></h3>
+        <div class="grid-4">
+            <!-- 聚会毛线桌游 -->
+            <div class="card-base" onclick="goFilter('party')">
+                <div class="card-img">
+                    <img src="juhui.png" alt="聚会毛线桌游">
+                </div>
+                <div class="card-body">
+                    <h3>聚会毛线桌游</h3>
+                    <p class="desc">多人破冰、嘴炮欢乐，团建聚会首选</p>
+                </div>
+            </div>
+            <!-- 双人对战桌游 -->
+            <div class="card-base" onclick="goFilter('strategy')">
+                <div class="card-img">
+                    <img src="shuangren.png" alt="双人对战桌游">
+                </div>
+                <div class="card-body">
+                    <h3>双人对战桌游</h3>
+                    <p class="desc">情侣独处、双人深度策略对局</p>
+                </div>
+            </div>
+            <!-- 亲子儿童桌游 -->
+            <div class="card-base" onclick="goFilter('card')">
+                <div class="card-img">
+                    <img src="jiating.png" alt="亲子儿童桌游">
+                </div>
+                <div class="card-body">
+                    <h3>亲子儿童桌游</h3>
+                    <p class="desc">低龄友好，益智互动家庭游玩</p>
+                </div>
+            </div>
+            <!-- 重度策略桌游 -->
+            <div class="card-base" onclick="goFilter('german')">
+                <div class="card-img">
+                    <img src="celue.png" alt="重度策略桌游">
+                </div>
+                <div class="card-body">
+                    <h3>重度策略桌游</h3>
+                    <p class="desc">德式/美式硬核，资深玩家专属</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="block-title">本周精选专题 <span>一站式桌游清单</span></h3>
+        <div class="grid-3">
+            <div class="card-base" onclick="goTopic(0)">
+                <div class="card-img">
+                    <img src="gongsi.png" alt="公司团建桌游TOP15">
+                </div>
+                <div class="card-body">
+                    <h3>公司团建桌游TOP15</h3>
+                    <p class="desc">多人不尴尬，快速破冰，适合企业线下活动</p>
+                </div>
+            </div>
+            <div class="card-base" onclick="goTopic(1)">
+                <div class="card-img">
+                    <img src="baiyuan.png" alt="百元内高性价比桌游">
+                </div>
+                <div class="card-body">
+                    <h3>百元内高性价比桌游</h3>
+                    <p class="desc">平价入门，新手闭眼入清单</p>
+                </div>
+            </div>
+            <div class="card-base" onclick="goTopic(2)">
+                <div class="card-img">
+                    <img src="danren.png" alt="单人可玩独立桌游合集">
+                </div>
+                <div class="card-body">
+                    <h3>单人可玩独立桌游合集</h3>
+                    <p class="desc">独处打发时间，单人重开耐玩桌游汇总</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-4">
+    <div class="card-base">
+        <div class="card-body">
+            <h3>桌游随机抽签器</h3>
+            <p class="desc">输入人数时长，自动匹配合适桌游</p>
+            <a href="https://wheelio.xyz/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">打开工具</a>
+        </div>
+    </div>
+    <div class="card-base">
+        <div class="card-body">
+            <h3>在线计分板</h3>
+            <p class="desc">璀璨宝石、阿瓦隆线上计分工具</p>
+            <a href="https://scorecounter.com/board-game/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">打开工具</a>
+        </div>
+    </div>
+    <div class="card-base">
+        <h3>桌游难度测算</h3>
+        <p class="desc">判断游戏是否适合新手入门</p>
+        <a href="https://nemestats.com/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">打开工具</a>
+    </div>
+    <div class="card-base">
+        <div class="card-body">
+            <h3>配件清单打印模板</h3>
+            <p class="desc">导出收纳核对表格，方便整理桌游</p>
+            <a href="https://cn.piliapp.com/table/print/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">打开工具</a>
+        </div>
+    </div>
+</div>
+
+        <h3 class="block-title">玩家社区最新投稿</h3>
+        <div class="grid-3">
+            <div class="card-base">
+                <div class="card-img">暂未开放</div>
+                <div class="card-body">
+                    <h3>XX桌游深度实测测评</h3>
+                    <p class="desc">玩家真实游玩体验，优缺点完整分析</p>
+                </div>
+            </div>
+            <div class="card-base">
+                <div class="card-img">暂未开放</div>
+                <div class="card-body">
+                    <h3>桌游收纳DIY改造教程</h3>
+                    <p class="desc">低成本自制收纳，解决配件杂乱问题</p>
+                </div>
+            </div>
+            <div class="card-base">
+                <div class="card-img">暂未开放</div>
+                <div class="card-body">
+                    <h3>周末线下桌游局打卡记录</h3>
+                    <p class="desc">多人聚会游玩记录，分享对局感受</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 桌游库页面 -->
+    <div id="gamePage" class="page">
+        <h3 class="block-title">桌游大全筛选库 <span>多维度检索全部桌游</span></h3>
+        <div class="search-wrap">
+            <input class="search-input" id="gameSearch" placeholder="搜索桌游名称、标签、人数、机制">
+            <button class="search-btn" onclick="filterGameList()">搜索</button>
+        </div>
+        <div class="filter-group">
+            <div class="filter-label">游戏类型</div>
+            <div class="filter-btns" id="cateFilter">
+                <button class="filter-btn active" data-val="all">全部</button>
+                <button class="filter-btn" data-val="strategy">策略</button>
+                <button class="filter-btn" data-val="party">聚会</button>
+                <button class="filter-btn" data-val="card">卡牌</button>
+                <button class="filter-btn" data-val="light">毛线</button>
+                <button class="filter-btn" data-val="german">德式</button>
+                <button class="filter-btn" data-val="american">美式</button>
+                <button class="filter-btn" data-val="coop">合作</button>
+                <button class="filter-btn" data-val="pvp">对抗</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <div class="filter-label">游玩人数</div>
+            <div class="filter-btns" id="peopleFilter">
+                <button class="filter-btn active" data-val="all">全部</button>
+                <button class="filter-btn" data-val="1-2">1-2人</button>
+                <button class="filter-btn" data-val="3-4">3-4人</button>
+                <button class="filter-btn" data-val="5+">5人以上</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <div class="filter-label">游戏时长</div>
+            <div class="filter-btns" id="timeFilter">
+                <button class="filter-btn active" data-val="all">全部</button>
+                <button class="filter-btn" data-val="short">15-30分钟</button>
+                <button class="filter-btn" data-val="mid">30-60分钟</button>
+                <button class="filter-btn" data-val="long">60分钟以上</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <div class="filter-label">适合年龄</div>
+            <div class="filter-btns" id="ageFilter">
+                <button class="filter-btn active" data-val="all">全部</button>
+                <button class="filter-btn" data-val="6+">6岁+</button>
+                <button class="filter-btn" data-val="10+">10岁+</button>
+                <button class="filter-btn" data-val="14+">14岁+</button>
+                <button class="filter-btn" data-val="18+">18+</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <div class="filter-label">难度等级</div>
+            <div class="filter-btns" id="levelFilter">
+                <button class="filter-btn active" data-val="all">全部</button>
+                <button class="filter-btn" data-val="easy">入门</button>
+                <button class="filter-btn" data-val="mid">中等</button>
+                <button class="filter-btn" data-val="hard">重度</button>
+            </div>
+        </div>
+        <div class="empty-tip" id="gameEmptyTip">暂无匹配桌游，更换筛选条件或关键词</div>
+        <div class="grid-4" id="gameListWrap">
+            <!-- JS动态渲染桌游卡片 -->
+        </div>
+    </div>
+
+    <div id="articlePage" class="page">
+    <h3 class="block-title">桌游测评攻略博主推荐 <span>B站/小红书/抖音优质桌游UP主直达</span></h3>
+    <div class="grid-4">
+        <div class="card-base">
+            <div class="card-img" style="background:#fb7299;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">B站</div>
+            <div class="card-body">
+                <h3>桌游林吃素</h3>
+                <p class="desc">百大UP主旗下桌游官方账号，《桌游星期六》常驻栏目，海量热门桌游开箱、规则精讲、多人联机实况，覆盖德式、美式、聚会全品类桌游测评。</p>
+                <div class="card-tag">B站头部桌游UP主</div>
+                <a href="https://space.bilibili.com/820583" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#fb7299;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">B站</div>
+            <div class="card-body">
+                <h3>愚愚桑</h3>
+                <p class="desc">50w+粉丝桌游搞笑向UP主，主打聚会桌游、身份推理类实况测评，通俗易懂讲规则，新手避坑指南、多人线下欢乐对局实拍。</p>
+                <div class="card-tag">新手向桌游测评博主</div>
+                <a href="https://space.bilibili.com/386579215" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#ff2442;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">小红书</div>
+            <div class="card-body">
+                <h3>zenn添添</h3>
+                <p class="desc">登上BGG官网首页的中文桌游博主，治愈系桌游实拍美图，亲子、情侣轻策桌游精选，海量新手友好桌游开箱与上手体验测评。</p>
+                <div class="card-tag">高颜值桌游种草博主</div>
+                <a href="https://www.xiaohongshu.com/user/profile/573561624314414097" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#ff2442;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">小红书</div>
+            <div class="card-body">
+                <h3>皮杰&小睡玩桌游</h3>
+                <p class="desc">小红书顶流桌游博主，主打家庭、情侣、聚会桌游种草，线下桌游馆探店、小众国产桌游实测，适合新手挑选入门桌游。</p>
+                <div class="card-tag">国内桌游破圈种草博主</div>
+                <a href="https://www.xiaohongshu.com/user/profile/952294084" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#000000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">抖音</div>
+            <div class="card-body">
+                <h3>桌游鼠王</h3>
+                <p class="desc">短视频桌游规则速讲博主，主打狼人杀、阿瓦隆、染钟楼谜团等身份推理聚会桌游，一分钟看懂玩法，线下组局攻略干货满满。</p>
+                <div class="card-tag">聚会桌游干货短视频博主</div>
+                <a href="https://v.douyin.com/ieL1K1d/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#fb7299;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">B站</div>
+            <div class="card-body">
+                <h3>姬脑壳桌游</h3>
+                <p class="desc">硬核桌游深度测评UP主，重策、德式桌游规则拆解、BGG高分桌游盘点，桌游展会开箱、设计师访谈深度内容。</p>
+                <div class="card-tag">硬核桌游深度测评博主</div>
+                <a href="https://space.bilibili.com/40476212" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往主页</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="topicPage" class="page">
+    <h3 class="block-title">桌游专题合集 <span>成套清单，快速挑选</span></h3>
+    <div class="grid-3" id="topicList">
+        <div class="card-base" data-index="0" data-filter='{"cate":"party","people":"5+","time":"short"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="gongsi.png" alt="公司团建桌游TOP15">
+            </div>
+            <div class="card-body">
+                <h3>公司团建桌游TOP15</h3>
+                <p class="desc">多人不尴尬，快速破冰，适合企业线下活动</p>
+                <div class="card-tag">共15款桌游</div>
+            </div>
+        </div>
+        <div class="card-base" data-index="1" data-filter='{"cate":["party","light","card"],"level":"easy"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="baiyuan.png" alt="百元内高性价比桌游">
+            </div>
+            <div class="card-body">
+                <h3>百元内高性价比桌游</h3>
+                <p class="desc">平价入门，新手闭眼入清单</p>
+                <div class="card-tag">共18款桌游</div>
+            </div>
+        </div>
+        <div class="card-base" data-index="2" data-filter='{"people":"1-2"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="danren.png" alt="单人可玩独立桌游合集">
+            </div>
+            <div class="card-body">
+                <h3>单人可玩独立桌游合集</h3>
+                <p class="desc">独处打发时间，单人重开耐玩桌游汇总</p>
+                <div class="card-tag">共12款桌游</div>
+            </div>
+        </div>
+        <!-- 新增专题1：亲子益智桌游合集 -->
+        <div class="card-base" data-filter='{"age":"6+","level":"easy"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="jiating.png" alt="亲子益智桌游合集">
+            </div>
+            <div class="card-body">
+                <h3>亲子益智桌游合集</h3>
+                <p class="desc">适合儿童全家游玩，锻炼专注力与逻辑思维</p>
+                <div class="card-tag">共22款桌游</div>
+            </div>
+        </div>
+        <!-- 新增专题2：双人情侣向桌游合集 -->
+        <div class="card-base" data-filter='{"people":"1-2"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="shuangren.png" alt="双人情侣向桌游合集">
+            </div>
+            <div class="card-body">
+                <h3>双人情侣向桌游合集</h3>
+                <p class="desc">情侣独处休闲，轻松拉近距离的双人对局桌游</p>
+                <div class="card-tag">共16款桌游</div>
+            </div>
+        </div>
+        <!-- 新增专题3：硬核重度策略桌游合集 -->
+        <div class="card-base" data-filter='{"cate":["german","american","strategy"],"level":"hard"}' onclick="filterByTopic(this)">
+            <div class="card-img">
+                <img src="celue.png" alt="硬核重度策略桌游合集">
+            </div>
+            <div class="card-body">
+                <h3>硬核重度策略桌游合集</h3>
+                <p class="desc">资深桌游玩家必玩，德式美式高策略烧脑桌游汇总</p>
+                <div class="card-tag">共20款桌游</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="toolPage" class="page">
+    <h3 class="block-title">桌游在线工具 <span>无需下载，即开即用</span></h3>
+    <div class="grid-4">
+        <div class="card-base">
+            <div class="card-body">
+                <h3>桌游随机抽签器</h3>
+                <p class="desc">随机选开局玩家、随机抽取桌游，公平无偏向抽签工具</p>
+                <a href="https://wheelio.xyz/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往使用</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-body">
+                <h3>桌游在线计分板</h3>
+                <p class="desc">支持最多10位玩家实时计分、回合记录，适配绝大多数德式、美式桌游</p>
+                <a href="https://scorecounter.com/board-game/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往使用</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <h3>桌游难度&游玩统计工具</h3>
+            <p class="desc">记录每局游玩数据、胜率统计，参考BGG难度给桌游适配人群打分</p>
+            <a href="https://nemestats.com/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往使用</a>
+        </div>
+        <div class="card-base">
+            <div class="card-body">
+                <h3>桌游配件收纳清单</h3>
+                <p class="desc">在线表格自定义配件清单，一键打印，盘点桌游配件防丢失</p>
+                <a href="https://cn.piliapp.com/table/print/" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往使用</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="communityPage" class="page">
+    <h3 class="block-title">知名桌游玩家社区 <span>国内外优质桌游交流平台直达</span></h3>
+    <div class="grid-4">
+        <div class="card-base">
+            <div class="card-img" style="background:#224477;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">BGG</div>
+            <div class="card-body">
+                <h3>BoardGameGeek（BGG）</h3>
+                <p class="desc">全球最权威桌游数据库+玩家论坛，收录十几万款桌游评分、规则解析、玩家测评，可管理桌游收藏、线上交易置换桌游。</p>
+                <div class="card-tag">国际顶级桌游社区</div>
+                <a href="https://boardgamegeek.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#ff7800;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">集石</div>
+            <div class="card-body">
+                <h3>集石桌游社区</h3>
+                <p class="desc">国内热门中文桌游社区，桌游评分库、线下约局、玩家开箱测评、规则答疑，适合国内桌游玩家交流、组局。</p>
+                <div class="card-tag">国内主流桌游平台</div>
+                <a href="https://www.jishicc.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#cc2222;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">Reddit</div>
+            <div class="card-body">
+                <h3>Reddit r/boardgames</h3>
+                <p class="desc">海外最大桌游玩家社群，海量桌游资讯、新品爆料、玩法攻略、线下展会分享，全球桌游爱好者实时交流。</p>
+                <div class="card-tag">海外热门桌游论坛</div>
+                <a href="https://www.reddit.com/r/boardgames" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往社区</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#119966;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">BGA</div>
+            <div class="card-body">
+                <h3>Board Game Arena</h3>
+                <p class="desc">全球最大线上桌游对战平台，数百款热门桌游网页联机游玩，边玩边交流，线上结识各地桌游玩家。</p>
+                <div class="card-tag">线上桌游约局社区</div>
+                <a href="https://boardgamearena.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往联机</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#553399;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">新物集</div>
+            <div class="card-body">
+                <h3>新物集桌游平台</h3>
+                <p class="desc">国内桌游众筹、资讯社区，海量国产、进口桌游首发，玩家开箱评测、桌游圈子交流、线下活动招募。</p>
+                <div class="card-tag">国内桌游众筹社区</div>
+                <a href="https://www.xinwuji.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#333333;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;">机核</div>
+            <div class="card-body">
+                <h3>机核桌游频道</h3>
+                <p class="desc">国内硬核游戏媒体桌游专区，深度桌游测评、设计师访谈、线下桌游展会报道、小众优质桌游推荐。</p>
+                <div class="card-tag">硬核桌游内容社区</div>
+                <a href="https://www.gcores.com/topics/boardgame" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往频道</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div id="storePage" class="page">
+    <h3 class="block-title">线下桌游吧查找平台 <span>主流本地生活&地图导航平台直达，一键搜附近桌游门店</span></h3>
+    <div class="grid-4">
+        <div class="card-base">
+            <div class="card-img" style="background:#ff6700;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">大众点评</div>
+            <div class="card-body">
+                <h3>大众点评</h3>
+                <p class="desc">国内最全面的本地生活平台，可搜索全城桌游吧，查看门店实拍、用户真实评分、团购优惠、营业时间，支持线上预约包间，新手选店避坑首选。</p>
+                <div class="card-tag">门店点评+团购预约</div>
+                <a href="https://www.dianping.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#ffbe00;color:#333;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">美团</div>
+            <div class="card-body">
+                <h3>美团</h3>
+                <p class="desc">海量桌游门店团购套餐，性价比优惠多，可筛选距离、人均价位、包间类型，一键电话预约，覆盖绝大多数城市线下桌游馆。</p>
+                <div class="card-tag">高性价比桌游团购</div>
+                <a href="https://www.meituan.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#00b42a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">高德地图</div>
+            <div class="card-body">
+                <h3>高德地图</h3>
+                <p class="desc">精准定位周边桌游吧，自动规划驾车、地铁、步行路线，查看门店实时距离、停车配套，适合自驾出行寻找线下桌游场馆。</p>
+                <div class="card-tag">精准路线导航找店</div>
+                <a href="https://amap.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#2979ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">百度地图</div>
+            <div class="card-body">
+                <h3>百度地图</h3>
+                <p class="desc">收录全国海量桌游吧地理信息，支持全景街景查看门店周边环境，公交、打车多种出行方案一键规划，偏远商圈桌游馆也能精准找到。</p>
+                <div class="card-tag">全域POI门店检索</div>
+                <a href="https://map.baidu.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#000000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">抖音本地生活</div>
+            <div class="card-body">
+                <h3>抖音</h3>
+                <p class="desc">大量桌游馆短视频探店实拍，限时低价引流团购券，可直观看到店内环境、主题包间、热门桌游配置，网红桌游店集中聚集地。</p>
+                <div class="card-tag">探店短视频+特惠团购</div>
+                <a href="https://www.douyin.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+        <div class="card-base">
+            <div class="card-img" style="background:#e63946;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;">桌游圈</div>
+            <div class="card-body">
+                <h3>桌游圈</h3>
+                <p class="desc">国内垂直桌游专业平台，收录全国正规桌游俱乐部，支持同城桌游玩家组局，可查找线下赛事门店、专业桌游馆，桌游爱好者精准约玩平台。</p>
+                <div class="card-tag">垂直桌游同城约局平台</div>
+                <a href="https://www.zhuoyou.com" target="_blank" class="search-btn" style="display:block;text-align:center;margin-top:12px;">前往官网</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 桌游详情弹窗 -->
+<div class="game-modal" id="gameModal">
+    <div class="game-modal-content">
+        <button class="game-modal-close" onclick="closeGameInfo()">×</button>
+        <h2 id="modalGameName"></h2>
+        <p class="info" id="modalGameTag"></p>
+        <div class="detail" id="modalGameDesc"></div>
+    </div>
+</div>
+
+<!-- 原有详情弹窗 -->
+<div class="modal-mask" id="gameDetailModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeGameModal()">×</button>
+        <div class="modal-content">
+            <h2 id="modalGameNameOld">桌游名称</h2>
+            <p style="margin:10px 0;color:#777;" id="modalGameTagOld">基础标签</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0;">
+                <div style="width:100%;height:300px;background:#eee;display:flex;align-items:center;justify-content:center;color:#999;">桌游详情大图</div>
+                <div id="modalGameDescOld">
+                    <h4>游戏简介</h4>
+                    <p>桌游完整介绍、玩法、优缺点、游玩建议</p>
+                </div>
+            </div>
+            <div style="border-top:1px solid #eee;padding-top:20px;text-align:center;">
+                <a href="" target="_blank" class="banner-btn">前往淘宝搜索购买</a>
+                <p style="font-size:12px;color:#999;margin-top:8px;">提示：淘宝防盗链可能跳转异常，复制链接到浏览器打开</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<!-- 收藏夹弹窗 -->
+<div class="modal-mask" id="collectModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeCollectModal()">×</button>
+        <div class="modal-content">
+            <h2>我的收藏桌游</h2>
+            <div class="grid-4" id="collectListWrap" style="margin:20px 0;">
+                <!-- 收藏卡片动态渲染 -->
+            </div>
+            <div style="text-align:center;margin-top:30px;padding-top:20px;border-top:1px solid #eee;">
+                <a href="https://www.taobao.com" target="_blank" class="banner-btn">前往淘宝选购桌游</a>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    <div class="container footer-wrap">
+        <div class="footer-col">
+            <h4>桌游部落</h4>
+            <a href="#">网站介绍</a>
+            <a href="#">投稿须知</a>
+            <a href="#">使用须知</a>
+        </div>
+        <div class="footer-col">
+            <h4>快速导航</h4>
+            <a href="#" onclick="switchPage('gamePage')">桌游库</a>
+            <a href="#" onclick="switchPage('articlePage')">测评攻略</a>
+            <a href="#" onclick="switchPage('toolPage')">实用工具</a>
+        </div>
+        <div class="footer-col">
+            <h4>联系我们</h4>
+            <a href="#">反馈建议</a>
+            <a href="#">桌游吧入驻</a>
+        </div>
+    </div>
+    <div class="copyright">
+        © 2026 桌游部落 Table Game Tribe 静态桌游导航站 无广告
+    </div>
+</footer>
+
+<script>
+// 首页热门桌游数据
+const gameData = [
+    {
+        name: "璀璨宝石",
+        tag: "游玩人数：2–4人 | 游戏时长：30分钟左右 | 难度：⭐⭐（新手友好）",
+        desc: "以宝石开采、卡牌发展为核心的经典轻策略桌游。玩家通过收集不同颜色的宝石资源，购买发展卡牌积累分数，合理规划资源、预判对手节奏就能拿下胜利。没有激烈对抗，画风精致优雅，不管是情侣双人小玩、朋友休闲小聚都很合适，也是无数玩家的桌游入门首选。"
+    },
+    {
+        name: "UNO优诺",
+        tag: "游玩人数：2–10人 | 游戏时长：10–20分钟 | 难度：⭐（零门槛）",
+        desc: "全球超火的休闲卡牌桌游，规则简单易懂，上手只需要一分钟。依靠变色、反转、跳过、+2、+4功能卡牌给对手制造小“麻烦”，率先出完手里所有手牌即可获胜。节奏轻快、欢乐拉满，团建破冰、家庭聚会、多人暖场必备，随时随地都能开局。"
+    },
+    {
+        name: "狼人杀",
+        tag: "游玩人数：6–12人 | 游戏时长：40–70分钟 | 难度：⭐⭐⭐（偏社交推理）",
+        desc: "经典阵营对抗身份推理桌游。玩家随机抽取平民、神职、狼人身份，夜晚狼人悄悄猎杀好人，白天全员轮流发言、盘逻辑、投票放逐疑似狼人玩家。好人阵营需要找出所有狼人获得胜利，狼人则要隐藏身份屠边获胜。非常考验语言表达、逻辑推理与演技，是线下多人社交、团建嘴炮欢乐神器。"
+    },
+    {
+        name: "大富翁（地产大亨）",
+        tag: "游玩人数：2–6人 | 游戏时长：60–120分钟 | 难度：⭐⭐（全家适配）",
+        desc: "家喻户晓的经典经营类桌游。玩家通过掷骰子行走棋盘，购买地块、建造房屋收取对手过路费，利用机会卡、命运卡改变局势，不断积累财富，直到其他玩家全部破产即为获胜。规则轻松易懂，兼具运气与策略，大人小孩都能参与，家庭休闲、朋友长线欢乐局首选。"
+    }
+];
+
+// ====================== 桌游库20条桌游数组（可直接替换）======================
+// 新增 category 字段：可选值 party / strategy / card / light / german / american / coop / pvp
+const gameLibraryList = [
+    {
+        id: 1,
+        name: "璀璨宝石",
+        category: ["card", "german", "strategy"],
+        people: ["1-2", "3-4"],
+        time: "mid",
+        age: "10+",
+        level: "easy",
+        tag: "2-4人 | 30-60分钟 | 10岁+ | 难度：入门 | 分类：卡牌、德式、策略",
+        desc: "文艺复兴珠宝商经营主题轻策德式桌游，规则极简上手仅10分钟。玩家收集各色宝石筹码，购买发展卡积累永久宝石折扣，拉拢贵族获取声望，率先凑满15分即可获胜。无直接对抗、节奏轻快，是新手入门德策首选，单人、双人、多人游玩体验都均衡。",
+        cover: "cuicanbaoshi.jpg"
+    },
+    {
+        id: 2,
+        name: "卡卡颂",
+        category: ["german", "strategy", "light"],
+        people: ["1-2", "3-4", "5+"],
+        time: "mid",
+        age: "10+",
+        level: "easy",
+        tag: "2-5人 | 30-60分钟 | 10岁+ | 难度：入门 | 分类：策略、德式、毛线",
+        desc: "斩获德国年度桌游大奖的拼图式经典，以法国中世纪古城卡卡颂为背景。每轮抽取地形板块拼接地图，派遣米宝占领道路、城堡、修道院、农田得分，版图随对局无限延展。博弈柔和、画风治愈，家庭聚会、双人对战都适配，海量扩展可不断丰富玩法。",
+        cover: "kks.jpg"
+    },
+    {
+        id: 3,
+        name: "卡坦岛",
+        category: ["strategy", "german", "pvp"],
+        people: ["3-4", "5+"],
+        time: "long",
+        age: "10+",
+        level: "mid",
+        tag: "3-4人 | 60分钟以上 | 10岁+ | 难度：中等 | 分类：策略、德式、对抗",
+        desc: "现代桌游开山之作，开拓荒岛殖民主题。玩家依靠骰子产出木材、矿石、羊毛等资源，修建道路、村落、城市，通过玩家间交易互通物资，率先攒够10胜利点取胜。包含资源争夺、外交谈判、随机运气多重乐趣，是多人对抗德策标杆。",
+        cover: "ktd.jpg"
+    },
+    {
+        id: 4,
+        name: "铁路环游（车票之旅）",
+        category: ["german", "strategy", "coop"],
+        people: ["1-2", "3-4", "5+"],
+        time: "mid",
+        age: "10+",
+        level: "easy",
+        tag: "2-5人 | 30-60分钟 | 10岁+ | 难度：入门 | 分类：策略、德式、合作可选",
+        desc: "铁路主题休闲策略桌游，3分钟就能吃透规则。收集对应颜色火车卡占领地图城市线路，完成目的地任务卡获取高额分数，可堵截对手路线制造博弈。版图覆盖北美、欧洲、亚洲多版本，画风复古精致，兼顾欢乐与规划，全年龄段友好。",
+        cover: "tlhy.jpg"
+    },
+    {
+        id: 5,
+        name: "阿瓦隆",
+        category: ["party", "pvp", "card"],
+        people: ["3-4", "5+"],
+        time: "short",
+        age: "10+",
+        level: "easy",
+        tag: "5人以上 | 15-30分钟 | 10岁+ | 难度：入门 | 分类：聚会、对抗、卡牌",
+        desc: "零出局身份推理聚会神作，亚瑟王骑士阵营对抗背景。好人需完成3次远征任务，坏人混入队伍暗中破坏，梅林、刺客、莫德雷德等特色角色增加逻辑博弈。无需法官、不会中途淘汰玩家，团建、多人派对首选嘴炮桌游。",
+        cover: "awl.jpg"
+    },
+    {
+        id: 6,
+        name: "矮人矿坑",
+        category: ["party", "card", "pvp"],
+        people: ["3-4", "5+"],
+        time: "short",
+        age: "6+",
+        level: "easy",
+        tag: "3-10人 | 15-30分钟 | 6岁+ | 难度：入门 | 分类：聚会、卡牌、对抗",
+        desc: "低门槛多人欢乐卡牌桌游，玩家分为淘金矮人、破坏矮人两大阵营。轮流铺设矿道卡牌搭建通路，好人连通起点与金矿，坏人放置落石、塌方卡牌截断道路。一局仅十几分钟，画风童趣，小孩、新手都能快速上手，多人团建气氛拉满。",
+        cover: "arkk.jpg"
+    },
+    {
+        id: 7,
+        name: "狼人杀",
+        category: ["party", "pvp"],
+        people: ["3-4", "5+"],
+        time: "mid",
+        age: "10+",
+        level: "mid",
+        tag: "5人以上 | 30-60分钟 | 10岁+ | 难度：中等 | 分类：聚会、对抗",
+        desc: "国民级多人身份推理桌游，需法官主持昼夜轮次。玩家隐藏狼人、平民、预言家、女巫等身份，夜晚狼人猎杀玩家，白天全员发言投票放逐嫌疑人。角色体系丰富、嘴炮博弈感极强，适合8-12人大型派对，是线下社交经典选择。",
+        cover: "langrensha.jpg"
+    },
+    {
+        id: 8,
+        name: "大搜查！",
+        category: ["coop", "party", "card"],
+        people: ["1-2", "3-4"],
+        time: "mid",
+        age: "10+",
+        level: "mid",
+        tag: "1-4人 | 30-60分钟 | 10岁+ | 难度：中等 | 分类：合作、聚会、卡牌",
+        desc: "桌面密室逃脱合作卡牌桌游，单盒内含3套独立解谜剧本。全员无对抗，共同搜寻线索、组合道具、破解机关、破译密码，限时完成逃生挑战。支持单人单刷，也适合双人、四人组队闯关，剧情涵盖古堡、海盗、科幻多题材，推理沉浸感拉满。",
+        cover: "dsc.jpg"
+    },
+    {
+        id: 9,
+        name: "勃艮第城堡",
+        category: ["german", "strategy"],
+        people: ["1-2", "3-4"],
+        time: "long",
+        age: "14+",
+        level: "hard",
+        tag: "2-4人 | 60分钟以上 | 14岁+ | 难度：重度 | 分类：德式、策略、重度",
+        desc: "德式刷分天花板级重策，Stefan Feld经典六边形版图作品。玩家扮演勃艮第贵族，投掷骰子获取地块、建筑、牲畜、船只资源，铺设板块开发领地，多条得分路线自由规划。运算深度高、重开性极强，硬核德策玩家必玩代表作。",
+        cover: "cb.jpg"
+    },
+    {
+        id: 10,
+        name: "展翅翱翔（Wingspan）",
+        category: ["card", "german", "strategy"],
+        people: ["1-2", "3-4", "5+"],
+        time: "mid",
+        age: "10+",
+        level: "mid",
+        tag: "1-5人 | 30-60分钟 | 10岁+ | 难度：中等 | 分类：德式、策略、卡牌",
+        desc: "治愈风引擎构筑中策，斩获德国极客桌游大奖。玩家打造湿地、草原、森林三大栖息地，打出170余种写实鸟类卡牌，投喂食物、产下鸟蛋触发联动得分。鸟类资料全部基于真实物种，水彩画风柔和治愈，单人、多人对战体验平衡，女生友好型策略桌游。",
+        cover: "niao.jpg"
+    },
+    {
+        id: 11,
+        name: "血契猎杀",
+        category: ["american", "pvp"],
+        people: ["3-4", "5+"],
+        time: "long",
+        age: "14+",
+        level: "hard",
+        tag: "6-12人 | 90分钟+ | 14岁+ | 难度：重度 | 分类：美式、对抗、重度",
+        desc: "吸血鬼阵营身份推理美式桌游，两大血族暗中博弈。全员隐藏身份，通过互相攻击、试探行为推导敌方族长，击杀对方首领即可获胜，误杀普通成员直接阵营落败。心理博弈强度极高，适合大型成人派对，暗黑吸血鬼题材氛围感浓厚。",
+        cover: "xqls.jpg"
+    },
+    {
+        id: 12,
+        name: "截胡（钻石 Diamonds）",
+        category: ["light", "party", "card"],
+        people: ["1-2", "3-4", "5+"],
+        time: "short",
+        age: "6+",
+        level: "easy",
+        tag: "2-6人 | 15-30分钟 | 6岁+ | 难度：入门 | 分类：毛线、聚会、卡牌",
+        desc: "轻量抢分吃墩卡牌桌游，全年龄段低门槛欢乐局。四种花色对应不同钻石操作：抢钻石、偷对手宝石、存入金库，每轮比拼牌型大小截胡墩数，宝石储备最多者获胜。规则1分钟讲完，节奏轻快，亲子、朋友休闲局首选毛线小游戏。",
+        cover: "zs.jpg"
+    },
+    {
+        id: 13,
+        name: "农场主（Agricola）",
+        category: ["german", "strategy"],
+        people: ["1-2", "3-4", "5+"],
+        time: "long",
+        age: "14+",
+        level: "hard",
+        tag: "1-5人 | 60分钟以上 | 14岁+ | 难度：重度 | 分类：德式、策略、重度",
+        desc: "经典农场经营重策，Uwe Rosenberg代表作。玩家从一间小木屋起步，开垦农田、饲养牛羊猪、搭建畜牧棚屋、生育家庭成员扩充行动位。行动点极度稀缺，资源规划容错极低，海量职业卡牌带来无限重开策略，单人solo、多人对抗都极具挑战。",
+        cover: "ncz.jpg"
+    },
+    {
+        id: 14,
+        name: "行动代号（Codenames）",
+        category: ["party", "coop", "pvp"],
+        people: ["1-2", "3-4", "5+"],
+        time: "short",
+        age: "10+",
+        level: "easy",
+        tag: "2人以上 | 15-30分钟 | 10岁+ | 难度：入门 | 分类：聚会、合作、对抗",
+        desc: "全球爆款文字联想派对桌游，斩获德国年度桌游大奖。玩家分成红蓝两队，各派一名情报长官给出单字线索，队友根据提示猜出己方词汇，避开对手词语与致命刺客词。考验脑洞、默契与语言联想，团建、破冰、家庭聚会万能百搭。",
+        cover: "xddh.jpg"
+    },
+    {
+        id: 15,
+        name: "无尽杀戮（Zombicide）",
+        category: ["american", "coop"],
+        people: ["1-2", "3-4", "5+"],
+        time: "long",
+        age: "14+",
+        level: "mid",
+        tag: "1-6人 | 60分钟以上 | 14岁+ | 难度：中等 | 分类：美式、合作",
+        desc: "丧尸末日美式合作桌游，全员幸存者组队清扫城市僵尸。每位英雄拥有专属技能与武器库，搜刮物资、解锁强力装备，抵御潮水般丧尸包围。支持单人单刷、多人组队闯关，模型配件丰富，末世生存沉浸感极强，恐怖题材爱好者首选。",
+        cover: "wjsl.jpg"
+    },
+    {
+        id: 16,
+        name: "大西部之路",
+        category: ["american", "strategy", "pvp"],
+        people: ["1-2", "3-4"],
+        time: "long",
+        age: "10+",
+        level: "mid",
+        tag: "2-4人 | 60分钟以上 | 12岁+ | 难度：中等 | 分类：美式、策略、对抗",
+        desc: "西部牛仔畜牧主题经典中重策，玩家驱赶牛群往返德州与堪萨斯城，沿途搭建驿站、铁路、贸易站，运输优质肉牛换取分数。融合版图移动、卡牌构筑、资源经营多机制，路线规划博弈感十足，美式画风还原狂野西部风光。",
+        cover: "dxbzl.jpg"
+    },
+    {
+        id: 17,
+        name: "拔毛运动会（小鸡喳喳喳）",
+        category: ["light", "party", "card"],
+        people: ["1-2", "3-4"],
+        time: "short",
+        age: "6+",
+        level: "easy",
+        tag: "2-4人 | 15-30分钟 | 6岁+ | 难度：入门 | 分类：毛线、聚会、卡牌",
+        desc: "经典亲子记忆毛线桌游，小鸡赛跑拔毛趣味机制。翻牌匹配图案前进，追上对手即可拔走对方羽毛，集齐全部羽毛直接获胜。画风童趣可爱，规则全年龄段无门槛，低龄儿童、家庭休闲欢乐小游戏，记忆与运气双重博弈。",
+        cover: "bmydh.jpg"
+    },
+    {
+        id: 18,
+        name: "沙丘：帝国",
+        category: ["american", "strategy"],
+        people: ["1-2", "3-4"],
+        time: "long",
+        age: "14+",
+        level: "hard",
+        tag: "1-4人 | 70分钟+ | 14岁+ | 难度：重度 | 分类：美式、策略、重度",
+        desc: "经典科幻IP《沙丘》衍生重策桌游，融合工人放置+卡牌构筑双核心机制。玩家操控各大贵族家族争夺阿拉基斯星球香料资源，周旋弗雷曼人、宇航公会、皇帝多方势力，依靠军事、政治、贸易三条路线积累胜利点，科幻沉浸感与策略深度拉满。",
+        cover: "sqdg.jpg"
+    },
+    {
+        id: 19,
+        name: "灵迹岛（Spirit Island）",
+        category: ["coop", "strategy", "american"],
+        people: ["1-2", "3-4"],
+        time: "long",
+        age: "14+",
+        level: "hard",
+        tag: "1-4人 | 90分钟+ | 14岁+ | 难度：重度 | 分类：合作、策略、美式",
+        desc: "反殖民主题顶级合作重策，玩家化身岛屿元素灵体，运用水火土石自然法术，联合原住民驱赶外来殖民者。每位灵体拥有完全独特的卡组与能力，敌人AI逻辑严谨，难度梯度丰富，单人单刷、四人组队均有极高挑战，合作桌游天花板代表作。",
+        cover: "ljd.jpg"
+    },
+    {
+        id: 20,
+        name: "香料之路（世纪：香料之路）",
+        category: ["german", "strategy"],
+        people: ["1-2", "3-4", "5+"],
+        time: "mid",
+        age: "10+",
+        level: "mid",
+        tag: "2-5人 | 30-60分钟 | 10岁+ | 难度：中等 | 分类：德式、策略、中等",
+        desc: "丝绸之路香料贸易主题轻中策，极简引擎构筑卡牌机制。玩家操控商队收集、转化四级香料，完成订单换取胜利点，卡牌联动流畅无复杂计算。异域沙漠画风柔和，上手门槛低、策略变化丰富，新手进阶过渡首选德式策略桌游。",
+        cover: "xlzl.jpg"
+    }
+];
+// 渲染桌游列表
+function renderGameList(list){
+    const wrap = document.getElementById("gameListWrap");
+    wrap.innerHTML = "";
+    if(list.length === 0){
+        document.getElementById("gameEmptyTip").style.display = "block";
+        return;
+    }
+    document.getElementById("gameEmptyTip").style.display = "none";
+    list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card-base";
+        card.onclick = ()=>{
+            document.getElementById("modalGameName").innerText = item.name;
+            document.getElementById("modalGameTag").innerText = item.tag;
+            document.getElementById("modalGameDesc").innerText = item.desc;
+            document.getElementById("gameModal").style.display = "flex";
+        };
+        card.innerHTML = `
+    <div class="card-img">
+        ${item.cover ? `<img src="${item.cover}" alt="${item.name}">` : "暂无封面图片"}
+        <button class="collect-star" data-id="${item.id}">☆</button>
+    </div>
+    <div class="card-body">
+        <h3>${item.name}</h3>
+        <p class="desc">${item.desc}</p>
+        <div class="card-tag">${item.tag}</div>
+    </div>
+`;
+        wrap.appendChild(card);
+    })
+}
+
+// 初始化渲染全部20个
+renderGameList(gameLibraryList);
+
+// 打开首页桌游弹窗
+function openGameInfo(index) {
+    const game = gameData[index];
+    document.getElementById("modalGameName").innerText = game.name;
+    document.getElementById("modalGameTag").innerText = game.tag;
+    document.getElementById("modalGameDesc").innerText = game.desc;
+    document.getElementById("gameModal").style.display = "flex";
+}
+function closeGameInfo() {
+    document.getElementById("gameModal").style.display = "none";
+}
+document.getElementById("gameModal").addEventListener("click", e=>{
+    if(e.target === this) closeGameInfo();
+})
+
+// 页面切换
+const pageList = document.querySelectorAll(".page");
+const navLinks = document.querySelectorAll(".nav-menu a");
+function switchPage(pageId) {
+    pageList.forEach(p=>p.classList.remove("show"));
+    document.getElementById(pageId).classList.add("show");
+    navLinks.forEach(link=>link.classList.remove("active"));
+    document.querySelector(`[data-page="${pageId}"]`).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+navLinks.forEach(link=>{
+    link.addEventListener("click",e=>{
+        e.preventDefault();
+        switchPage(link.dataset.page);
+    })
+})
+
+// 首页分类跳转桌游库
+function goFilter(typeVal) {
+    switchPage('gamePage');
+    const btns = document.querySelectorAll("#cateFilter .filter-btn");
+    btns.forEach(b=>b.classList.remove("active"));
+    btns.find(b=>b.dataset.val===typeVal).classList.add("active");
+    document.querySelector(".filter-group").scrollIntoView({behavior:"smooth"});
+    filterGameList();
+}
+
+// 专题页滚动定位
+function goTopic(index) {
+    switchPage("topicPage");
+    setTimeout(()=>{
+        const cards = document.querySelectorAll("#topicList .card-base");
+        cards.forEach(card=>{
+            if(+card.dataset.index === index){
+                card.scrollIntoView({behavior:"smooth",block:"center"});
+            }
+        })
+    },100)
+}
+
+// 绑定筛选按钮事件
+function bindFilter(sel){
+    document.querySelectorAll(sel).forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            document.querySelectorAll(sel).forEach(b=>b.classList.remove("active"));
+            btn.classList.add("active");
+            filterGameList();
+        })
+    })
+}
+bindFilter("#cateFilter .filter-btn");
+bindFilter("#peopleFilter .filter-btn");
+bindFilter("#timeFilter .filter-btn");
+bindFilter("#ageFilter .filter-btn");
+bindFilter("#levelFilter .filter-btn");
+
+// 搜索回车
+document.getElementById("gameSearch").addEventListener("keydown",e=>{
+    if(e.key === "Enter") filterGameList();
+})
+
+// 筛选核心函数：分类 + 关键词搜索
+function filterGameList(){
+    const cate = document.querySelector("#cateFilter .filter-btn.active").dataset.val;
+    const people = document.querySelector("#peopleFilter .filter-btn.active").dataset.val;
+    const time = document.querySelector("#timeFilter .filter-btn.active").dataset.val;
+    const age = document.querySelector("#ageFilter .filter-btn.active").dataset.val;
+    const level = document.querySelector("#levelFilter .filter-btn.active").dataset.val;
+    const keyword = document.getElementById("gameSearch").value.trim().toLowerCase();
+
+    let filterArr = [...gameLibraryList];
+
+    // 1.多分类标签匹配：数组包含即可筛选出来
+    if(cate !== "all"){
+        filterArr = filterArr.filter(item => item.category.includes(cate));
+    }
+
+    // 2.多人数区间匹配
+    if(people !== "all"){
+        filterArr = filterArr.filter(item => item.people.includes(people));
+    }
+
+    // 3.时长精准匹配
+    if(time !== "all"){
+        filterArr = filterArr.filter(item => item.time === time);
+    }
+
+    // 4.年龄向上兼容筛选
+    const ageRule = {
+        "6+":6,
+        "10+":10,
+        "14+":14,
+        "18+":18
+    };
+    if(age !== "all"){
+        const minAge = ageRule[age];
+        filterArr = filterArr.filter(item => ageRule[item.age] >= minAge);
+    }
+
+    // 5.难度精准匹配
+    if(level !== "all"){
+        filterArr = filterArr.filter(item => item.level === level);
+    }
+
+    // 6.全字段模糊搜索（名称、标签、简介均可检索）
+    if(keyword){
+        filterArr = filterArr.filter(item => {
+            const allText = (item.name + item.tag + item.desc).toLowerCase();
+            return allText.includes(keyword);
+        });
+    }
+
+    renderGameList(filterArr);
+}
+
+// 旧弹窗
+function openGameModal(){
+    document.getElementById("gameDetailModal").classList.add("show");
+}
+function closeGameModal(){
+    document.getElementById("gameDetailModal").classList.remove("show");
+}
+document.getElementById("gameDetailModal").addEventListener("click",e=>{
+    if(e.target.id === "gameDetailModal") closeGameModal();
+})
+// 初始化收藏数据（本地存储持久化）
+let collectList = JSON.parse(localStorage.getItem('gameCollect')) || [];
+
+// 打开收藏夹弹窗
+document.getElementById('collectBtn').addEventListener('click', openCollectModal);
+function openCollectModal(){
+    document.getElementById('collectModal').classList.add('show');
+    renderCollectList();
+}
+// 关闭收藏夹弹窗
+function closeCollectModal(){
+    document.getElementById('collectModal').classList.remove('show');
+}
+
+// 渲染收藏列表
+function renderCollectList(){
+    const wrap = document.getElementById('collectListWrap');
+    wrap.innerHTML = "";
+    if(collectList.length === 0){
+        wrap.innerHTML = "<p style='grid-column:1/-1;text-align:center;color:var(--text-gray);'>暂无收藏桌游，去桌游库收藏喜欢的桌游吧</p>";
+        return;
+    }
+    collectList.forEach(item=>{
+        const card = document.createElement('div');
+        card.className = "card-base";
+        card.innerHTML = `
+            <div class="card-img">
+                ${item.cover ? `<img src="${item.cover}" alt="${item.name}">` : "暂无封面图片"}
+                <button class="collect-star active" data-id="${item.id}">★</button>
+            </div>
+            <div class="card-body">
+                <h3>${item.name}</h3>
+                <p class="desc">${item.desc}</p>
+                <div class="card-tag">${item.tag}</div>
+                <button class="tool-btn" style="margin-top:10px;width:100%;" onclick="cancelCollect(${item.id})">取消收藏</button>
+            </div>
+        `;
+        card.onclick = (e)=>{
+            if(e.target.classList.contains('collect-star') || e.target.innerText === "取消收藏") return;
+            openGameInfoFromCollect(item);
+        }
+        wrap.appendChild(card);
+    })
+}
+
+// 收藏/取消收藏
+function toggleCollect(gameId){
+    const game = gameLibraryList.find(item=>item.id === gameId);
+    const index = collectList.findIndex(item=>item.id === gameId);
+    if(index > -1){
+        collectList.splice(index,1);
+    }else{
+        collectList.push(game);
+    }
+    localStorage.setItem('gameCollect', JSON.stringify(collectList));
+    refreshStarStatus();
+}
+
+// 刷新所有星星收藏状态
+function refreshStarStatus(){
+    const stars = document.querySelectorAll('.collect-star');
+    stars.forEach(star=>{
+        const id = Number(star.dataset.id);
+        if(collectList.some(item=>item.id === id)){
+            star.classList.add('active');
+            star.innerText = '★';
+        }else{
+            star.classList.remove('active');
+            star.innerText = '☆';
+        }
+        star.onclick = (e)=>{
+            e.stopPropagation();
+            toggleCollect(id);
+        }
+    })
+}
+
+// 收藏页取消收藏
+function cancelCollect(gameId){
+    toggleCollect(gameId);
+    renderCollectList();
+}
+
+// 收藏页打开桌游详情
+function openGameInfoFromCollect(game){
+    document.getElementById("modalGameName").innerText = game.name;
+    document.getElementById("modalGameTag").innerText = game.tag;
+    document.getElementById("modalGameDesc").innerText = game.desc;
+    document.getElementById("gameModal").style.display = "flex";
+}
+
+// 随机抽桌游按钮
+document.getElementById('randomGameBtn').addEventListener('click',()=>{
+    const randomIndex = Math.floor(Math.random() * gameLibraryList.length);
+    const randomGame = gameLibraryList[randomIndex];
+    // 自动收藏
+    if(!collectList.some(item=>item.id === randomGame.id)){
+        toggleCollect(randomGame.id);
+    }
+    // 打开详情弹窗
+    document.getElementById("modalGameName").innerText = randomGame.name;
+    document.getElementById("modalGameTag").innerText = randomGame.tag;
+    document.getElementById("modalGameDesc").innerText = randomGame.desc;
+    document.getElementById("gameModal").style.display = "flex";
+})
+
+// 每次渲染完桌游列表后刷新星星状态
+const originRender = renderGameList;
+renderGameList = function(list){
+    originRender(list);
+    setTimeout(refreshStarStatus,0);
+}
+function filterByTopic(cardDom){
+    // 切换到桌游库页面
+    switchPage('gamePage');
+    // 获取筛选配置
+    const filterConfig = JSON.parse(cardDom.dataset.filter);
+
+    // 重置所有筛选为全部
+    document.querySelectorAll("#cateFilter .filter-btn").forEach(btn=>btn.classList.remove("active"));
+    document.querySelector('#cateFilter .filter-btn[data-val="all"]').classList.add('active');
+
+    document.querySelectorAll("#peopleFilter .filter-btn").forEach(btn=>btn.classList.remove("active"));
+    document.querySelector('#peopleFilter .filter-btn[data-val="all"]').classList.add('active');
+
+    document.querySelectorAll("#timeFilter .filter-btn").forEach(btn=>btn.classList.remove("active"));
+    document.querySelector('#timeFilter .filter-btn[data-val="all"]').classList.add('active');
+
+    document.querySelectorAll("#ageFilter .filter-btn").forEach(btn=>btn.classList.remove("active"));
+    document.querySelector('#ageFilter .filter-btn[data-val="all"]').classList.add('active');
+
+    document.querySelectorAll("#levelFilter .filter-btn").forEach(btn=>btn.classList.remove("active"));
+    document.querySelector('#levelFilter .filter-btn[data-val="all"]').classList.add('active');
+
+    // 遍历所有桌游，根据条件筛选
+    let resultList = [...gameLibraryList];
+
+    // 类型筛选
+    if(filterConfig.cate){
+        const cateArr = Array.isArray(filterConfig.cate) ? filterConfig.cate : [filterConfig.cate];
+        resultList = resultList.filter(item=>{
+            return cateArr.some(c=>item.category.includes(c));
+        })
+        // 自动选中第一个分类按钮
+        const cateBtn = document.querySelector(`#cateFilter .filter-btn[data-val="${cateArr[0]}"]`);
+        if(cateBtn){
+            document.querySelector('#cateFilter .filter-btn[data-val="all"]').classList.remove('active');
+            cateBtn.classList.add('active');
+        }
+    }
+
+    // 人数筛选
+    if(filterConfig.people){
+        const peopleVal = filterConfig.people;
+        resultList = resultList.filter(item=>item.people.includes(peopleVal));
+        const peopleBtn = document.querySelector(`#peopleFilter .filter-btn[data-val="${peopleVal}"]`);
+        if(peopleBtn){
+            document.querySelector('#peopleFilter .filter-btn[data-val="all"]').classList.remove('active');
+            peopleBtn.classList.add('active');
+        }
+    }
+
+    // 时长筛选
+    if(filterConfig.time){
+        resultList = resultList.filter(item=>item.time === filterConfig.time);
+        const timeBtn = document.querySelector(`#timeFilter .filter-btn[data-val="${filterConfig.time}"]`);
+        if(timeBtn){
+            document.querySelector('#timeFilter .filter-btn[data-val="all"]').classList.remove('active');
+            timeBtn.classList.add('active');
+        }
+    }
+
+    // 年龄筛选
+    if(filterConfig.age){
+        const ageRule = {"6+":6,"10+":10,"14+":14,"18+":18};
+        const minAge = ageRule[filterConfig.age];
+        resultList = resultList.filter(item=>ageRule[item.age] >= minAge);
+        const ageBtn = document.querySelector(`#ageFilter .filter-btn[data-val="${filterConfig.age}"]`);
+        if(ageBtn){
+            document.querySelector('#ageFilter .filter-btn[data-val="all"]').classList.remove('active');
+            ageBtn.classList.add('active');
+        }
+    }
+
+    // 难度筛选
+    if(filterConfig.level){
+        resultList = resultList.filter(item=>item.level === filterConfig.level);
+        const levelBtn = document.querySelector(`#levelFilter .filter-btn[data-val="${filterConfig.level}"]`);
+        if(levelBtn){
+            document.querySelector('#levelFilter .filter-btn[data-val="all"]').classList.remove('active');
+            levelBtn.classList.add('active');
+        }
+    }
+
+    // 渲染筛选结果
+    renderGameList(resultList);
+    // 滚动到筛选区域
+    setTimeout(()=>{
+        document.querySelector('.filter-group').scrollIntoView({behavior:'smooth'});
+    },100)
+}
+</script>
+</body>
+</html>
